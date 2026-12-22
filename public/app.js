@@ -90,6 +90,17 @@
 
   const STATUS = { ok: 'conectado', 'sem-chave': 'aguardando chave', erro: 'falhou nesta busca', bloqueado: 'acesso recusado' };
 
+  // Explica por que a aba está vazia: loja não conectada, ou nada passou no filtro.
+  function emptyMsg(d, by) {
+    const src = Object.fromEntries(d.sources.map((s) => [s.name, s.status]));
+    const need = state.tab === 'br' ? ['Mercado Livre'] : ['eBay'];
+    const off = need.filter((n) => src[n] !== 'ok');
+    const versions = d.releases.length ? ' Por enquanto, veja as versões no Discogs logo abaixo, com links para os vendedores.' : '';
+    if (off.length) return `Os anúncios ${state.tab === 'br' ? 'do Brasil' : 'de fora'} aparecem quando ${off.join(' e ')} estiver conectado.${versions}`;
+    const other = by[state.tab === 'br' ? 'int' : 'br'].length;
+    return `Nenhum anúncio ${state.tab === 'br' ? 'no Brasil' : 'de fora'} passou no filtro de confiança. ${other ? 'Veja a outra aba.' : 'Tente outra busca.'}`;
+  }
+
   function render() {
     const out = $('#results');
     if (state.loading) {
@@ -113,7 +124,7 @@
     out.innerHTML = `
       ${d.demo ? '<p class="notice">Modo de exemplo: nenhuma chave de API foi configurada ainda, então estes resultados são fictícios.</p>' : ''}
       <div class="bar"><div class="seg" role="tablist" aria-label="Origem">${tabs}</div>${hidHtml}</div>
-      ${list.length ? best(list[0]) : `<p class="empty">Nenhum anúncio ${state.tab === 'br' ? 'no Brasil' : 'de fora'} passou no filtro de confiança. ${by[state.tab === 'br' ? 'int' : 'br'].length ? 'Veja a outra aba.' : 'Tente outra busca.'}</p>`}
+      ${list.length ? best(list[0]) : `<p class="empty">${esc(emptyMsg(d, by))}</p>`}
       <div class="grid">${list.slice(1).map(card).join('')}</div>
       ${d.releases.length ? `<h2 class="sec">Versões no Discogs</h2><p class="muted">Prensagens encontradas, com o menor preço no mundo. Use para conferir a edição antes de comprar.</p><div class="rail">${d.releases.map(release).join('')}</div>` : ''}
       <div class="sources">${d.sources.map((s) => `<span class="src"><span class="dot ${esc(s.status)}"></span>${esc(s.name)}: ${esc(STATUS[s.status] || s.status)}</span>`).join('')}${d.fx && d.fx.live ? `<span class="src">Dólar ${esc(brl(d.fx.USD))}</span>` : ''}</div>`;
