@@ -19,10 +19,12 @@
   // Capa provisória quando a loja não manda imagem: cores tiradas do título.
   const PAL = [['#f6c89f', '#e7795b', '#3b1d10'], ['#bfe3f5', '#5b9fd6', '#0f2a44'], ['#e8e1f7', '#9b8bd1', '#221a44'], ['#cde9d6', '#5aa27a', '#0f2f1d'], ['#ffe7a3', '#e3a93a', '#3a2806'], ['#ffd6e0', '#d9668a', '#3a0f1e']];
   const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  // Capas das lojas passam pelo nosso servidor (/api/cover), que as repassa.
+  const coverUrl = (u) => (/^https:\/\/(i\.discogs\.com|img\.discogs\.com|i\.ebayimg\.com|http2\.mlstatic\.com)\//.test(u) ? `/api/cover?u=${encodeURIComponent(u)}` : safeUrl(u));
   function art(src, title, fmt, big) {
     const [a, b, ink] = PAL[hash(title) % PAL.length];
     const ph = `<div class="ph" style="background:radial-gradient(circle at 70% 28%, rgba(255,255,255,.85) 0 18%, transparent 19%),linear-gradient(150deg,${a},${b});color:${ink}">${esc(title)}</div>`;
-    const img = src ? `<img src="${esc(safeUrl(src))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+    const img = src ? `<img src="${esc(coverUrl(src))}" alt="" loading="lazy" onerror="this.remove()">` : '';
     return `<div class="art">${ph}${img}${fmt && !big ? `<span class="badge">${esc(fmt)}</span>` : ''}</div>`;
   }
 
