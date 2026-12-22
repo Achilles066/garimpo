@@ -76,11 +76,15 @@ test('busca completa: separa, filtra e calcula', async () => {
   const { runSearch } = await import('../lib/search.js');
   const d = await runSearch('clube da esquina', 'all');
   assert.deepEqual(d.sources.map((s) => s.status), ['ok', 'ok', 'ok']);
-  assert.equal(d.releases.length, 1, 'remove a prensagem não oficial');
+  assert.equal(d.albums.length, 1, 'um disco só');
+  const album = d.albums[0];
+  assert.equal(album.versions.length, 1, 'remove a prensagem não oficial');
+  assert.equal(album.versions[0].kind, 'Original de 1972');
+  assert.equal(album.artist, 'Milton Nascimento & Lô Borges');
   assert.equal(d.refBRL, 300);
 
-  const br = d.listings.filter((l) => l.o === 'br');
-  const int = d.listings.filter((l) => l.o === 'int');
+  const br = album.listings.filter((l) => l.o === 'br');
+  const int = album.listings.filter((l) => l.o === 'int');
   assert.equal(br.length, 1, 'só o LP lacrado passa no Brasil');
   assert.equal(br[0].shipBRL, 0);
   assert.ok(br[0].official);
@@ -100,5 +104,21 @@ test('sem chaves: Mercado Livre recusado não derruba a busca', async () => {
   const d = await runSearch('clube da esquina', 'all');
   routes.shift();
   assert.equal(d.sources.find((s) => s.name === 'Mercado Livre').status, 'sem-chave');
-  assert.ok(d.listings.some((l) => l.src === 'eBay'));
+  assert.ok(d.albums.flatMap((a) => a.listings).some((l) => l.src === 'eBay'));
+});
+
+test('agrupa por disco e explica as versões', async () => {
+  const { groupAlbums } = await import('../lib/albums.js');
+  const rel = (id, title, year, details, country = 'Brazil') => ({ id, artist: 'Milton Nascimento', title, year, details, country, cover: null, forSale: 2, lowestBRL: 100 + id });
+  const albums = groupAlbums(
+    [rel(1, 'Clube da Esquina 2', 1978, 'LP, Album'), rel(2, 'Clube da Esquina', 1972, 'LP, Album'), rel(3, 'Clube da Esquina', 2017, 'LP, Reissue, Remastered'), rel(4, 'Clube da Esquina', 1990, 'LP', 'Japan')],
+    [{ title: 'LP Clube da Esquina 2 Milton', trust: 90, totalBRL: 200 }, { title: 'Clube da Esquina vinil', trust: 95, totalBRL: 300 }, { title: 'Camiseta banda', trust: 80, totalBRL: 50 }],
+    'clube'
+  );
+  assert.deepEqual(albums.map((a) => a.title), ['Clube da Esquina 2', 'Clube da Esquina', 'Outros anúncios']);
+  assert.equal(albums[0].listings.length, 1);
+  assert.equal(albums[1].listings[0].totalBRL, 300);
+  assert.deepEqual(albums[1].versions.map((v) => v.kind), ['Original de 1972', 'Reedição de 1990', 'Reedição de 2017']);
+  assert.match(albums[1].versions[1].explain, /Japão/);
+  assert.match(albums[1].versions[2].explain, /remasterizado/);
 });

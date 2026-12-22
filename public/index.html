@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Garimpo · busca de discos</title>
-<meta name="description" content="Busca vinis e CDs no Discogs, Mercado Livre e eBay, confere a confiança de cada anúncio e separa o que está à venda no Brasil do que vem de fora.">
+<title>Garimpo · discos de vinil e CDs</title>
+<meta name="description" content="Procure um disco de vinil ou CD e veja, num lugar só, onde comprar no Brasil e de fora, com o preço final e um selo de confiança do vendedor.">
 <meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%231c1c1e'/%3E%3Ccircle cx='17' cy='17' r='4.5' fill='%230a84ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,50 +15,99 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="/" aria-label="Garimpo, início">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#1c1c1e"/><circle cx="17" cy="17" r="11" fill="none" stroke="#3a3a3c"/><circle cx="17" cy="17" r="7.5" fill="none" stroke="#3a3a3c"/><circle cx="17" cy="17" r="4.5" fill="#0a84ff"/><circle cx="17" cy="17" r="1.3" fill="#f2f2f7"/></svg>
+    <a class="brand" href="/" aria-label="Garimpo, página inicial">
+      <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#1c1c1e"/><circle cx="17" cy="17" r="11" fill="none" stroke="#3a3a3c"/><circle cx="17" cy="17" r="7.5" fill="none" stroke="#3a3a3c"/><circle cx="17" cy="17" r="4.5" fill="#0a84ff"/><circle cx="17" cy="17" r="1.3" fill="#f2f2f7"/></svg>
       <span>Garimpo</span>
     </a>
-    <nav class="nav">
-      <button type="button" id="nav-search" class="pill on">Buscar</button>
-      <button type="button" id="nav-wish" class="pill">Lista de desejos <span id="wish-count"></span></button>
+    <nav class="nav" aria-label="Menu">
+      <button type="button" class="pill" data-nav="wish">Meus discos <span id="wish-count"></span></button>
+      <button type="button" class="pill" data-nav="help">Como funciona</button>
     </nav>
   </header>
 
   <section class="hero" id="hero">
-    <h1>Ache o disco certo, no lugar certo.</h1>
-    <p class="lead">Uma busca em Discogs, Mercado Livre e eBay. Só aparecem os anúncios com boa nota de confiança.</p>
-    <form id="form" class="sb" role="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#636366" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="q" name="q" type="search" autocomplete="off" placeholder="Artista, álbum ou código de catálogo" aria-label="Buscar disco" required>
-      <button type="submit" class="go">Buscar</button>
+    <h1 id="hello">Qual disco você está procurando?</h1>
+    <p class="lead">Escreva o nome do disco ou do artista. O Garimpo procura em várias lojas e mostra só as ofertas confiáveis, com o preço final.</p>
+    <form id="form" class="sb" role="search" autocomplete="off">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#636366" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" name="q" type="search" placeholder="Ex.: Clube da Esquina" aria-label="Nome do disco ou artista" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" required>
+      <button type="submit" class="go">Procurar</button>
+      <ul id="sug" class="sug" role="listbox" aria-label="Sugestões" hidden></ul>
     </form>
     <div class="chips" id="fmts" role="group" aria-label="Formato">
-      <button type="button" data-fmt="all" class="chip on" aria-pressed="true">Todos</button>
-      <button type="button" data-fmt="Vinil" class="chip" aria-pressed="false">Vinil</button>
-      <button type="button" data-fmt="CD" class="chip" aria-pressed="false">CD</button>
+      <button type="button" data-fmt="all" class="chip on" aria-pressed="true">Vinil e CD</button>
+      <button type="button" data-fmt="Vinil" class="chip" aria-pressed="false">Só vinil</button>
+      <button type="button" data-fmt="CD" class="chip" aria-pressed="false">Só CD</button>
     </div>
-    <div class="suggest" id="suggest">
-      <span>Experimente:</span>
+    <div class="suggest" id="examples">
+      <span>Ideias:</span>
       <button type="button" class="link">Clube da Esquina</button>
       <button type="button" class="link">Tim Maia Racional</button>
       <button type="button" class="link">Pink Floyd The Wall</button>
     </div>
   </section>
 
-  <main id="results" aria-live="polite"></main>
+  <main id="main" aria-live="polite"></main>
 
-  <section id="wish" hidden>
-    <h2 class="sec">Lista de desejos</h2>
-    <p class="muted">Fica salva só neste navegador.</p>
-    <div class="grid" id="wish-grid"></div>
+  <section id="help" class="page" hidden>
+    <h2 class="title">Como funciona</h2>
+    <ol class="steps">
+      <li><b>Procure</b><span>Escreva o nome do disco ou do artista. Enquanto você digita, aparecem sugestões com a capa.</span></li>
+      <li><b>Compare</b><span>Cada disco mostra as ofertas do Brasil e de fora, já com o preço final e um selo de confiança do vendedor.</span></li>
+      <li><b>Compre na loja</b><span>O botão leva você ao site da loja (Mercado Livre, eBay ou Discogs). Lá você vê as fotos, escolhe o frete e paga. A compra e a garantia são da loja.</span></li>
+    </ol>
+
+    <h3>O selo de confiança</h3>
+    <div class="legend">
+      <p><span class="seal hi">Confiável</span> Vendedor com muitas vendas e quase só avaliações boas. Pode comprar tranquilo.</p>
+      <p><span class="seal mid">Bom</span> Vendedor com bom histórico. Vale olhar as fotos com calma antes.</p>
+      <p><span class="seal lo">Atenção</span> Pouco histórico ou disco mais gasto. Leia a descrição inteira.</p>
+    </div>
+    <p>Ofertas arriscadas nem aparecem: preço baixo demais, vendedor sem histórico, disco pirata ou anúncio que vende só a capa.</p>
+
+    <h3>O estado do disco</h3>
+    <div class="legend">
+      <p><b>Novo</b> Lacrado ou nunca tocado.</p>
+      <p><b>Quase novo</b> Tocado poucas vezes, sem riscos.</p>
+      <p><b>Muito bom</b> Sinais leves de uso, toca sem chiado.</p>
+      <p><b>Bom</b> Sinais de uso e algum chiado baixo.</p>
+      <p><b>Gasto</b> Riscos e chiado. Só vale se for raro.</p>
+    </div>
+
+    <h3>Compras de fora do Brasil</h3>
+    <p>Quando o disco vem de outro país, além do frete você paga o imposto de importação (60%) e o ICMS do seu estado. O Garimpo já soma tudo e mostra o valor aproximado que você vai pagar no total. O valor exato é cobrado na chegada, pelos Correios ou pela transportadora, e a entrega costuma levar de 3 a 6 semanas.</p>
+
+    <h3>Original ou reedição?</h3>
+    <p><b>Original</b> é a primeira tiragem do disco: mais rara e mais cara. <b>Reedição</b> é o mesmo disco lançado de novo depois, geralmente novo e mais barato. Para ouvir, uma reedição boa é ótima escolha.</p>
+
+    <h3>Para comprar com segurança</h3>
+    <ul class="tips">
+      <li>Pague sempre pelo site da loja. Nunca faça Pix ou transferência direto para o vendedor.</li>
+      <li>Desconfie de preço muito abaixo dos outros.</li>
+      <li>Leia a descrição e veja as fotos do disco de verdade, não só da capa.</li>
+      <li>Se o vendedor pedir para conversar por WhatsApp para fechar fora do site, não aceite.</li>
+    </ul>
+    <p><button type="button" class="btn dark" data-nav="home">Fazer uma busca</button></p>
   </section>
 
   <footer class="foot">
-    <p>Nota de confiança = reputação do vendedor + estado do disco (padrão Goldmine) + preço comparado ao Discogs + loja oficial. Anúncios com nota abaixo de 65, preço suspeito, vendedor novo ou item não oficial ficam escondidos.</p>
-    <p>Internacional mostra o total estimado: produto + frete + imposto de importação (60%) + ICMS. É uma estimativa, o valor final é calculado pelos Correios ou transportadora.</p>
+    <p>O Garimpo não vende nada: ele procura nas lojas e leva você até elas. Preços de fora são aproximados.</p>
   </footer>
 </div>
+
+<dialog id="leave" aria-labelledby="leave-t">
+  <form method="dialog">
+    <h2 id="leave-t">Você vai para o site <span id="leave-store"></span></h2>
+    <p>Lá você confere as fotos, escolhe o frete e paga. A compra e a garantia são <span id="leave-store2"></span>.</p>
+    <p class="warn">Pague sempre pelo site da loja. Nunca faça Pix direto para o vendedor.</p>
+    <label class="check"><input type="checkbox" id="leave-skip"> Não mostrar este aviso de novo</label>
+    <div class="actions">
+      <button value="cancel" class="btn">Voltar</button>
+      <button value="go" class="btn blue" id="leave-go">Continuar</button>
+    </div>
+  </form>
+</dialog>
+
 <script type="module" src="/app.js"></script>
 </body>
 </html>

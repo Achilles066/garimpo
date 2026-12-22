@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import handler from './api/search.js';
 import cover from './api/cover.js';
+import suggest from './api/suggest.js';
 
 if (existsSync('.env')) {
   for (const line of readFileSync('.env', 'utf8').split('\n')) {
@@ -19,6 +20,7 @@ const PORT = Number(process.env.PORT) || 3000;
 createServer(async (req, res) => {
   if (req.url.startsWith('/api/search')) return handler(req, res);
   if (req.url.startsWith('/api/cover')) return cover(req, res);
+  if (req.url.startsWith('/api/suggest')) return suggest(req, res);
   const path = normalize(new URL(req.url, 'http://x').pathname).replace(/^(\.\.[/\\])+/, '');
   const file = join('public', path === '/' ? 'index.html' : path);
   try {
